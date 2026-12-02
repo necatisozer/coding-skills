@@ -1,6 +1,6 @@
 ---
 name: compose-resource-conventions
-description: Use whenever adding, editing, or deleting any Compose Multiplatform resource — strings.xml entries, plurals, drawables (WebP/PNG/SVG), ImageVectors, fonts, anything under composeResources/ — or modifying call sites that reference Res.string.*, Res.drawable.*, Res.font.*, stringResource, pluralStringResource, painterResource. Covers image format selection, naming, sizing, apostrophe escaping (don't `\'` in CMP), positional plural specifiers (`%1$d` not `%d`), the per-resource imports CMP requires for every Res.* accessor, brand illustrations vs. ImageVector glyphs, and verifying WebP alpha after encoding.
+description: Use whenever adding, editing, or deleting any Compose Multiplatform resource — strings.xml entries, plurals, drawables (WebP/PNG/SVG), ImageVectors, fonts, anything under composeResources/ — or modifying call sites that reference Res.string.*, Res.drawable.*, Res.font.*, stringResource, pluralStringResource, painterResource. Covers image format selection, sizing, apostrophe escaping (don't `\'` in CMP), positional plural specifiers (`%1$d` not `%d`), the per-resource imports CMP requires for every Res.* accessor, brand illustrations vs. ImageVector glyphs, and verifying WebP alpha after encoding.
 user-invocable: false
 paths: "**/*.kt,**/*.webp,**/*.png,**/*.xml"
 ---
@@ -39,13 +39,7 @@ webpmux -info output.webp
 If `transparency` is absent from the `Features present:` line (e.g. it prints `No features present`), the alpha channel was lost and the asset will render with a visible opaque square backing. This usually means the wrong layer was exported (a parent frame with a fill) rather than the icon-only sub-node; re-export the transparent sub-node and re-encode.
 
 ## SVG → ImageVector
-Convert SVG path commands to Compose path commands and create `ImageVector`; the SVG file itself is an intermediate and never ships. A design-exported SVG's canvas is the glyph's bounding box, not the icon frame — **load the `figma-conventions` skill before converting one**, for the viewport, scale and translation arithmetic.
-
-## Icon Naming
-Match design name, no `ic_` prefix. Create `ImageVector` via `by lazy`.
-
-## Icon Tint
-`Icon` uses `LocalContentColor.current` as default tint.
+Convert SVG path commands to Compose path commands and create `ImageVector` via `by lazy`; the SVG file itself is an intermediate and never ships. A design-exported SVG's canvas is the glyph's bounding box, not the icon frame — **load the `figma-conventions` skill before converting one**, for the viewport, scale and translation arithmetic.
 
 ## Icon vs Image Sizing
 `Icon` falls back to a 24.dp default size only when the painter's intrinsic size is unspecified; an `ImageVector` with declared dimensions renders at those intrinsic dimensions. Either way, apply `Modifier.size()` to force a specific size. `Image` with `painterResource` also needs an explicit `Modifier.size`.
@@ -55,8 +49,6 @@ Match design name, no `ic_` prefix. Create `ImageVector` via `by lazy`.
 
 ## String Resources
 - Always use string resources instead of hardcoded strings.
-- Use descriptive names with context: `home_title` (not `title`).
-- Suffix accessibility descriptions with `_content_description`.
 - Don't reuse strings just because the text is the same — only reuse if semantically connected.
 - Use `stringResource(Res.string.key, args)` for formatted values — `%1$d` localizes digits, `%1$s` for strings.
 - Never hardcode the app name — use a dynamic source and `%1$s` placeholders in string resources.

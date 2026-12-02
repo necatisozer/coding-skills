@@ -20,6 +20,7 @@ Every drawable path, hex value, frame size and gap comes from the design node or
 - **Colours: read them, don't match them.** Take the hex from the node's token or the exported SVG's `fill`/`stroke` — never from how a screenshot looks.
 - **Sizes and spacing: from the node.** Frame size, icon frame, gaps, padding, button height are all stated in `get_design_context`. If a number is not in the design, it is not yours to pick — ask for the node.
 - **An existing repo asset proves nothing about how to use it.** The file being there says nothing about the size, tint or frame the design draws it at. Check the component, not just the asset.
+- **Match a repo asset to a design glyph by its slot or geometry, not by name.** Check which instance sits where in the design, or compare the paths. A similar name can belong to a different glyph.
 
 ### The Exported SVG Is the Glyph's Bounding Box, Not the Icon Frame
 `get_design_context` gives three numbers for one icon, and they are measured against **two different boxes**:
@@ -94,7 +95,3 @@ return { tempNodeId: target.id }
 
 Then `get_screenshot(tempNodeId)` → curl the returned URL → encode. **Always delete the temp node afterward** with a second `use_figma` call: `(await figma.getNodeByIdAsync(tempNodeId)).remove()`. (The clone-and-rescale is needed because `get_screenshot` can't upscale past a node's natural size, the node-id regex rejects instance child paths like `I…;…`, and `exportAsync` base64 returned through `use_figma` gets truncated.)
 
-## Name Code Assets After Their Figma Components
-When creating a code asset (an `ImageVector`, drawable, or similar) that implements a Figma component, derive its name from the Figma component's name — e.g. `icon/back` → `Back`, `icon/expand-right` → `ExpandRight`, `swap-item` → `SwapItem`, `icon/home-filled` → `HomeFilled`. Don't invent a descriptive synonym (`ChevronLeft` for `icon/back`, `Loading` for `icon/spinner`): designers file bugs and discuss icons using the Figma names, and a synonym forces a mental mapping on every conversation and invites duplicate look-alike assets.
-
-Documented deviations are fine when the literal name can't work in code — identifiers can't start with a digit (`icon/3d-view`), the name collides with a framework symbol (`icon/image` vs a UI-framework `Image` function), or the Figma name carries a variant/state suffix (`icon/settings-default` → `Settings`). Deviate deliberately, not by habit — and when auditing, verify glyph identity by usage slot in the design (which instance sits where) or geometry, not by name similarity alone.
