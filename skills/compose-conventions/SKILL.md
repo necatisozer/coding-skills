@@ -1,23 +1,9 @@
 ---
 name: compose-conventions
-description: Use when writing or modifying any @Composable, Compose UI, or state — Modifier chains (size/width/height/padding), LazyColumn/LazyRow/LazyGrid, mutableStateOf, rememberSaveable, rememberCoroutineScope, LaunchedEffect, DisposableEffect, LifecycleResumeEffect/StartEffect/EventEffect, BackHandler, WindowInsets/safeDrawing, Snapshot.withMutableSnapshot, IconButton/Surface touch targets (48dp), @Preview composables, UDF state hoisting, lazy-layout keys and item animation, iOS system permission dialogs, navigation route argument types, dismissing a Dialog before presenting a native modal, one-shot preselect effects, keyed remember caches, Modifier.keepScreenOn, and Material component defaults.
+description: Use when writing or modifying any @Composable, Compose UI, or state — Modifier padding, LazyColumn/LazyRow/LazyGrid, mutableStateOf, rememberSaveable, rememberCoroutineScope, LaunchedEffect, DisposableEffect, LifecycleResumeEffect/StartEffect/EventEffect, BackHandler, WindowInsets/safeDrawing, Snapshot.withMutableSnapshot, IconButton/Surface touch targets (48dp), @Preview composables, UDF state hoisting, lazy-layout keys and item animation, iOS system permission dialogs, navigation route argument types, dismissing a Dialog before presenting a native modal, one-shot preselect effects, keyed remember caches, Modifier.keepScreenOn, and Material component defaults.
 user-invocable: false
 paths: "**/*.kt"
 ---
-
-## Modifier.size()
-Use `Modifier.size()` instead of separate `width()` and `height()` calls. When width and height are equal, use the single-parameter overload (`Modifier.size(58.dp)`).
-
-## Coroutine Scopes
-Always name `coroutineScope`, never `scope`:
-
-```kotlin
-// GOOD
-val coroutineScope = rememberCoroutineScope()
-
-// BAD
-val scope = rememberCoroutineScope()
-```
 
 ## Back Handling
 Use `NavigationBackHandler` (from `navigationevent-compose`) instead of `PredictiveBackHandler` or `BackHandler` when the dependency is available.
@@ -191,8 +177,6 @@ For scrollable content, apply insets as content padding, not outside padding. Co
 
 Add `@Preview` composables for every screen and every standalone-file composable, one per meaningful visible state (loading, populated, empty, each error, each major variant). Inline helpers (private composables in the same file as their only caller) are covered by the parent's preview and don't need their own.
 
-**Co-locate** previews with the composable they preview — keep them in the same file, not in a sibling `preview/` package. Future readers see all visible states next to the code that renders them, and `private` content composables remain reachable from the preview without relaxing visibility.
-
 ### Setup (Compose Multiplatform 1.10+)
 
 In `commonMain` add the new annotation artifact (the old `org.jetbrains.compose.components:components-ui-tooling-preview` is deprecated in CMP 1.10+):
@@ -239,38 +223,6 @@ Do NOT add `Modifier.fillMaxSize()` to that outer `Box`. Screen previews already
 Do NOT pass `showSystemUi = true` to `@Preview` for screens whose visual depends on a dark background. Android Studio renders the status- and nav-bar zones as opaque light strips that paint over the composable, leaving a pale band above the toolbar that does not match the design (and that does not represent how the app renders edge-to-edge at runtime). There is no per-annotation flag to make those zones transparent.
 
 Use bare `@Preview` — `WindowInsets.safeDrawing` returns zero in that mode, so the toolbar sits flush at the top, matching how design mocks are usually composed (system bar omitted or drawn as a decorative element).
-
-### Sample data
-
-Pull preview inputs into `private` top-level vals, and (for screens with large state objects) a `private fun previewState(...)` helper that fills in defaults. Don't hand-craft a full state object inside each `@Preview` body — the duplication makes it hard to compare what differs between two states. Event lambdas in the state are always `{}` in previews — they're never invoked.
-
-```kotlin
-private val previewItem = Item(id = "1", title = "Sample", subtitle = "Example")
-
-private fun previewState(
-  isLoading: Boolean = false,
-  items: List<Item> = listOf(previewItem),
-  selectedId: String? = null,
-) = ScreenState(
-  isLoading = isLoading,
-  items = items,
-  selectedId = selectedId,
-  onItemClick = {},
-  onBackClick = {},
-)
-
-@Preview
-@Composable
-private fun ScreenLoadingPreview() {
-  PreviewTheme { Screen(state = previewState(isLoading = true)) }
-}
-
-@Preview
-@Composable
-private fun ScreenLoadedPreview() {
-  PreviewTheme { Screen(state = previewState()) }
-}
-```
 
 ### Cross-platform safety
 
@@ -354,4 +306,4 @@ Routes carry **primitives only** (`String`/`Int`/`Boolean`) — a value class wr
 Do not pass a value that equals a Material component's default, such as `colors =`, `contentPadding =` or a `.size()` that repeats the default. Before you override a default, look for a component, a variant or a state that already carries the meaning. Override only where Material has no default for that meaning, and say why in a comment. Touch targets are the exception that "Minimum Interactive Component Size" covers.
 
 ## Resources
-For image formats, icon naming, and string resource conventions, see the `compose-resource-conventions` skill.
+For image formats, icon sizing, and string resource conventions, see the `compose-resource-conventions` skill.

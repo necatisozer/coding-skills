@@ -46,9 +46,6 @@ class MyRepository {
 }
 ```
 
-## Flow Naming: `observe` Prefix
-Use `observe` prefix for `Flow`-returning functions that emit ongoing data updates (e.g., `observeNetworkStatus(): Flow<NetworkStatus>`). Not needed for one-shot operations that happen to return a `Flow` result.
-
 ## Platform Implementations Own Their Dispatch
 A platform-specific implementation (an `expect`/`actual` class, an `iosMain`/`androidMain` body) must handle its own thread/dispatcher requirements internally. Callers should not need to know which thread a platform API requires.
 

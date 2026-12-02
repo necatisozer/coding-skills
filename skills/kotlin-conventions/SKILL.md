@@ -1,37 +1,12 @@
 ---
 name: kotlin-conventions
-description: Use when writing or modifying any Kotlin code — data classes, sealed interfaces/classes, enums (persisted ones become value classes; never rely on `.name`), value classes, interface delegation (including `by` instead of an abstract base class), annotations, `Pair` construction, list construction (`List(size) { }` vs `mapIndexed`), explicit backing fields (`-Xexplicit-backing-fields`) vs the `_foo`/`foo` pattern, wildcard or unused imports, `throw` vs `Result<T>` for error handling, `kotlin.time` Duration/Instant APIs, KMP native-SDK wrappers, Kotlin/Native generic type erasure of same-typed parameters at the iOS boundary, file naming, where to put mappers, extension functions on stdlib types, derived members vs. top-level extensions, DI-injected helper classes, code comments that reference other modules, formatter (ktfmt) preferences, NSLog from Kotlin/Native, and `expect`/`actual` class constructors.
+description: Use when writing or modifying any Kotlin code — data classes, sealed interfaces/classes, enums (persisted ones become value classes; never rely on `.name`), value classes, capability delegation with `by` instead of an abstract base class, annotations, `throw` vs `Result<T>` for error handling, `kotlin.time` Duration/Instant APIs, KMP native-SDK wrappers, Kotlin/Native generic type erasure of same-typed parameters at the iOS boundary, extension functions on stdlib types, derived members vs. top-level extensions, DI-injected helper classes, NSLog from Kotlin/Native, and `expect`/`actual` class constructors.
 user-invocable: false
 paths: "**/*.kt,**/*.kts"
 ---
 
-## File Naming
-One file per top-level model, named after it. Related sub-models (e.g., value classes, sealed interfaces) go in the same file. Shared types used by multiple models get their own file. Mappers belong in their related model file, not in separate mapper files.
-
-## Imports
-Always use import statements — never use fully qualified package paths inline in code.
-
-## Pairs
-Use `to` infix function instead of `Pair()` constructor.
-
 ## Annotations
 Place `@OptIn` and `@Suppress` on the narrowest scope (function/class), not at file level (`@file:`). Only use `@file:` for ktlint rules that apply to the whole file.
-
-## List Construction
-Prefer `List(size) { index -> ... }` constructor over `collection.mapIndexed { index, _ -> ... }` when the original elements are unused.
-
-## Explicit Backing Fields (Experimental)
-When enabled, use Kotlin 2.3+ explicit backing fields instead of the `_foo` / `foo` pattern when exposing a read-only public type backed by a mutable private one. Requires `-Xexplicit-backing-fields` compiler flag.
-
-```kotlin
-// GOOD - explicit backing field
-val isConnected: StateFlow<Boolean>
-  field = MutableStateFlow(false)
-
-// BAD - underscore-prefixed backing field
-private val _isConnected = MutableStateFlow(false)
-val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
-```
 
 ## Enum vs Sealed Interface
 Prefer `enum class` when all subtypes are singleton `data object`s with no properties. Use `sealed interface` (not `sealed class`) when subtypes carry different data — including serialized ones, where polymorphic `@Serializable` handles it. Only the flat, no-properties case changes at a persistence boundary — see Don't Persist an Enum below.
@@ -106,16 +81,6 @@ Adding stable strings to an enum that already persists `.name` has the same matc
 
 ## Value Classes
 Use `@JvmInline value class` instead of `data class` for single-property wrappers (identifiers, typed strings) — and instead of `enum class` for persisted values, above.
-
-## Interface Delegation
-Use Kotlin's `by` keyword instead of manually forwarding methods.
-
-```kotlin
-// GOOD
-class LoggingRepository(private val delegate: Repository) : Repository by delegate {
-  override fun observeData() = delegate.observeData().onEach { println(it) }
-}
-```
 
 ## Share a Capability by Delegation, Not a Base Class
 When several classes need the same small piece of state or behavior, publish it as an interface with one implementation class and mix it in with `by`. Reach for an abstract base class only when the shared thing is the class's whole identity.
@@ -257,27 +222,6 @@ class OrderSubmitter(
 ```
 
 A class constructor-injected into a public class must itself be public, and so must the return types of its public methods (Kotlin's "public function exposes its internal parameter type" rule). Don't convert pure functions — extension utilities and pure transformations with no injectable dependency stay top-level.
-
-## Comments Describe Code on Its Own Terms
-Never reference an unrelated module, feature, or SDK by name in a file's comments or KDoc just because the code was modeled on it. When a file borrows a pattern from elsewhere, describe the *pattern* generically — not the other module's concrete type names.
-
-```kotlin
-// BAD - names another module's types; rots when that module changes
-// Built like the sync module's RemoteClient + ClientFactory pair.
-
-// GOOD - describes the pattern on its own terms
-// expect interface bridged to platform code via an expect factory function.
-```
-
-Cross-module references in comments couple unrelated domains, go stale when the other module changes, and confuse readers who have no reason to know its internals. A generic framework/convention reference is fine; a specific unrelated-feature type name is not.
-
-## Don't Fight the Formatter
-A formatter like ktfmt (Google style) actively reformats certain patterns; don't waste edits "simplifying" them, because the next format run reverts the change and churns the diff:
-
-- Single-statement `when` branches get braced: `is Foo -> doThing()` becomes `is Foo -> { doThing() }`.
-- `?.let { return it }` chains stay expanded across lines even when the body is one expression.
-
-These are formatter preferences, not simplification opportunities. What *can* be simplified safely (and survives formatting): extracting duplicated branches into helpers, inlining single-use locals, removing dead fields/params/imports, consolidating multi-line comments. When a reviewer flags a formatter-owned pattern, skip it with the rationale "formatter preference."
 
 ## KMP `expect class` Is Constructor-less
 Declare `expect class` bodies **without a constructor**. Each `actual class` declares its own platform-specific primary constructor, where platform dependencies are injected, and is constructed only in per-platform DI providers (androidMain/iosMain) — never in commonMain.
