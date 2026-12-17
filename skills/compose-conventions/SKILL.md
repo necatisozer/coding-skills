@@ -307,3 +307,9 @@ Do not pass a value that equals a Material component's default, such as `colors 
 
 ## Resources
 For image formats, icon sizing, and string resource conventions, see the `compose-resource-conventions` skill.
+
+## Verify screens that require a specific app state
+
+Use a test account or a preview with local test data for screens that require sign-in, a purchase or onboarding. Keep production access checks intact.
+
+For an isolated UI test, supply the route arguments that the real entry point sends. A different `source` can make a button navigate back instead of continuing. Test the normal route separately to verify navigation and back behaviour.
