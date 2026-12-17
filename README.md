@@ -75,6 +75,10 @@ On earlier versions, add the marketplace first:
 | `slack-conventions` | Broken links and formatting in messages sent through Slack MCP tools |
 | `gws-conventions` | Wrong Google Workspace CLI (`gws`) commands for Sheets, Docs and other Workspace APIs |
 
+## KMP developer agent
+
+Use `kmp-developer` for a specific Android or Kotlin Multiplatform feature or fix. Specify the module, expected behaviour and test target. The agent writes tests before new domain logic and loads Figma and iOS device guidance only when needed.
+
 ## License
 
 [MIT](LICENSE)
